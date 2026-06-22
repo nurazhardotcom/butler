@@ -40,6 +40,18 @@ Ask me: check <amount>, balance, summary, txn, history, help
 ────────────────────────
 ```
 
+### Natural language (AI-powered)
+```bash
+./butler
+> ask can I afford a $25000 car?
+Yes, you can comfortably afford a $25,000 car. After the purchase,
+you'll still have $4,600 remaining in your discretionary funds.
+```
+
+The `ask` command sends your question + current financial snapshot to an LLM (via Naraya router). The LLM uses `can_afford` and `financial_summary` as tools to answer accurately.
+
+Requires `NARAYA_API_KEY` env var. Model: `deepseek-v4-flash-naraya`.
+
 ### MCP Server (AI agent mode)
 ```bash
 bb src/financial_butler/mcp_server.clj

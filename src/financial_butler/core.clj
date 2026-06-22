@@ -3,6 +3,7 @@
             [financial-butler.accounts :as accounts]
             [financial-butler.transactions :as txns]
             [financial-butler.obligations :as obls]
+            [financial-butler.llm :as llm]
             [clojure.edn :as edn]
             [clojure.string :as str]))
 
@@ -50,23 +51,46 @@
          "────────────────────────")))
 
 (defn handle-command [cmd args config accounts-state]
-  (case cmd
-    "check" (let [amount (Long/parseLong (first args))]
-              (println (format-verdict
-                        (rules/can-afford? accounts-state (:rules config) amount) amount)))
-    "balance" (println "Checking:" (get accounts-state :checking 0))
-    "summary" (println (format-summary accounts-state config))
-    "txn" (let [[desc amount-str] args
-                amount (Long/parseLong amount-str)]
-            (txns/record! data-dir desc amount)
-            (println "Recorded: $" amount "—" desc))
-    "history" (doseq [t (take 20 (txns/recent data-dir))]
-                (println (str (:date t) "  $" (:amount t) "  " (:desc t))))
-    "obligations" (doseq [o (obls/load data-dir)]
-                    (println (str "  " (:name o) " - $" (:amount o) "/" (:period o))))
-    "help" (println "Commands: check <amt>, balance, summary, txn <desc> <amt>, history, obligations, help, exit")
-    "exit" (println "Goodbye.") (System/exit 0)
-    (println "Unknown:" cmd ". Try: help")))
+  (let [handlers {"check" (fn [_]
+                            (let [amount (Long/parseLong (first args))]
+                              (println (format-verdict
+                                        (rules/can-afford? accounts-state (:rules config) amount) amount))))
+                  "balance" (fn [_] (println "Checking:" (get accounts-state :checking 0)))
+                  "summary" (fn [_] (println (format-summary accounts-state config)))
+                  "txn" (fn [_]
+                          (let [[desc amount-str] args
+                                amount (Long/parseLong amount-str)]
+                            (txns/record! data-dir desc amount)
+                            (println "Recorded: $" amount "—" desc)))
+                  "history" (fn [_]
+                              (doseq [t (take 20 (txns/recent data-dir))]
+                                (println (str (:date t) "  $" (:amount t) "  " (:desc t)))))
+                  "obligations" (fn [_]
+                                  (doseq [o (obls/load data-dir)]
+                                    (println (str "  " (:name o) " - $" (:amount o) "/" (:period o)))))
+                  "help" (fn [_]
+                           (println "Commands: check <amt>, balance, summary, txn <desc> <amt>, history, obligations, ask <question>, help, exit"))
+                  "exit" (fn [_] (println "Goodbye.") (System/exit 0))
+                  "ask" (fn [_]
+                          (let [question (str/join " " args)]
+                            (println "Thinking...")
+                            (let [summary (format-summary accounts-state config)
+                                  system-prompt (str "You are a Financial Butler. You manage a user's personal finances. "
+                                                     "Answer naturally and concisely.\n\nCurrent financial state:\n"
+                                                     summary
+                                                     "\n\nUse the tools when you need to compute affordability.")
+                                  tool-fns {"can_afford" (fn [args]
+                                                           (let [amt (Long/parseLong (str (:amount args)))]
+                                                             (rules/can-afford? accounts-state (:rules config) amt)))
+                                            "financial_summary" (fn [_] accounts-state)}
+                                  response (llm/chat [{:role "system" :content system-prompt}
+                                                      {:role "user" :content question}]
+                                                     tool-fns)]
+                              (println response))))}
+        handler (get handlers cmd)]
+    (if handler
+      (handler nil)
+      (println "Unknown:" cmd ". Try: help"))))
 
 (defn repl [{:keys [config accounts-state]}]
   (println "── Financial Butler ──")
