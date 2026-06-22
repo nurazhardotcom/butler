@@ -1,4 +1,4 @@
-(ns financial-butler.llm
+(ns butler.llm
   (:require [clojure.java.shell :as sh]
             [clojure.edn :as edn]
             [clojure.string :as str]))

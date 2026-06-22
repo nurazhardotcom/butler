@@ -1,4 +1,4 @@
-(ns financial-butler.rules)
+(ns butler.rules)
 
 (defn can-afford?
   "Check if purchase-amount is affordable given current financial state.

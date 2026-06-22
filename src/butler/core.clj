@@ -1,9 +1,9 @@
-(ns financial-butler.core
-  (:require [financial-butler.rules :as rules]
-            [financial-butler.accounts :as accounts]
-            [financial-butler.transactions :as txns]
-            [financial-butler.obligations :as obls]
-            [financial-butler.llm :as llm]
+(ns butler.core
+  (:require [butler.rules :as rules]
+            [butler.accounts :as accounts]
+            [butler.transactions :as txns]
+            [butler.obligations :as obls]
+            [butler.llm :as llm]
             [clojure.edn :as edn]
             [clojure.string :as str]))
 
@@ -75,7 +75,7 @@
                           (let [question (str/join " " args)]
                             (println "Thinking...")
                             (let [summary (format-summary accounts-state config)
-                                  system-prompt (str "You are a Financial Butler. You manage a user's personal finances. "
+                                  system-prompt (str "You are a Butler. You manage a user's personal finances. "
                                                      "Answer naturally and concisely.\n\nCurrent financial state:\n"
                                                      summary
                                                      "\n\nUse the tools when you need to compute affordability.")
@@ -93,7 +93,7 @@
       (println "Unknown:" cmd ". Try: help"))))
 
 (defn repl [{:keys [config accounts-state]}]
-  (println "── Financial Butler ──")
+  (println "── Butler ──")
   (println "Ask me: check <amount>, balance, summary, txn, history, help")
   (loop []
     (print "> ") (flush)

@@ -1,12 +1,12 @@
-(ns financial-butler.mcp-server
-  "MCP (Model Context Protocol) server for the Financial Butler.
+(ns butler.mcp-server
+  "MCP (Model Context Protocol) server for Butler.
    Lets LLMs ask 'can I afford this?' as a tool."
   (:require [clojure.string :as str]
             [clojure.edn :as edn]
-            [financial-butler.rules :as rules]
-            [financial-butler.accounts :as accounts]
-            [financial-butler.transactions :as txns]
-            [financial-butler.obligations :as obls]
+            [butler.rules :as rules]
+            [butler.accounts :as accounts]
+            [butler.transactions :as txns]
+            [butler.obligations :as obls]
             [babashka.json :as json]))
 
 (def config-file (or (System/getenv "BUTLER_CONFIG") "butler.edn"))

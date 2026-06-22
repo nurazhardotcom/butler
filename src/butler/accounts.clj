@@ -1,4 +1,4 @@
-(ns financial-butler.accounts)
+(ns butler.accounts)
 
 (defn compute
   "Compute current financial state from config + live data.

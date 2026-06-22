@@ -1,5 +1,6 @@
-# Financial Butler
+# Butler
 
+> Personal AI butler — finance, life coaching, and agent infrastructure.
 > *"Can we afford this?"* — answered in real-time, against your full financial picture.
 
 Personal finance AI butler. A rule engine that knows your checking balance, debt obligations, upcoming expenses, and emergency reserve — and answers one question: **can I afford this?**
@@ -25,7 +26,7 @@ $ ./butler 99999
 ### Interactive REPL
 ```bash
 ./butler
-── Financial Butler ──
+── Butler ──
 Ask me: check <amount>, balance, summary, txn, history, help
 > check 25000
 ✓ Approved — $25000 fits within discretionary budget.
@@ -54,7 +55,7 @@ Requires `NARAYA_API_KEY` env var. Model: `deepseek-v4-flash-naraya`.
 
 ### MCP Server (AI agent mode)
 ```bash
-bb src/financial_butler/mcp_server.clj
+bb src/butler/mcp_server.clj
 ```
 Lets LLMs (Claude, etc.) use `can_afford` and `financial_summary` as tools.
 

@@ -1,4 +1,4 @@
-(ns financial-butler.transactions
+(ns butler.transactions
   (:require [clojure.edn :as edn]
             [clojure.java.io :as io]))
 
