@@ -1,0 +1,11 @@
+{:source-paths #{"src"}
+ :project-specs [{:project-path "bb.edn"
+                  :classpath-cmd ["bb" "print-deps"]}]
+ :clean {:ns-inner-blocks-indentation :same-line}
+ :linters {:clj-kondo {:level :warning
+                       :ns-exclude-regex ""}}
+ :hover {:arity-on-same-line? true}
+ :semantic-tokens? true
+ :auto-add-ns-missing-alias nil
+ :keep-require-at-startup? false
+ :show-docs-arity-on-same-line? true}

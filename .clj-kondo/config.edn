@@ -1,0 +1,12 @@
+{:linters {:unresolved-namespace {:exclude [cheshire.core
+                                             babashka.http-client
+                                             clojure.core.async
+                                             babashka.json]}
+           :unresolved-symbol {:exclude [go <! >! timeout chan close!]}
+           :unused-binding {:level :off}
+           :unused-referred-var {:level :off}
+           :missing-docstring {:level :off}
+           :single-key-in {:level :off}
+           :redefined-var {:level :off}
+           :clojure-lsp/unused-public-var {:level :off}}
+ :lint-as {clojure.core.async/go-loop clojure.core/let}}

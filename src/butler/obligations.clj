@@ -1,11 +1,12 @@
 (ns butler.obligations
   (:require [clojure.edn :as edn]
-            [clojure.java.io :as io]))
+            [clojure.java.io :as io]
+            [clojure.pprint :as pprint]))
 
 (defn- file-path [data-dir]
   (str data-dir "/obligations.edn"))
 
-(defn load
+(defn load-obls
   "Load recurring obligations/bills."
   [data-dir]
   (let [f (file-path data-dir)]

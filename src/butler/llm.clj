@@ -1,4 +1,6 @@
 (ns butler.llm
+  "Legacy LLM bridge — kept for backward compatibility.
+   New code should use butler.router instead."
   (:require [clojure.java.shell :as sh]
             [clojure.edn :as edn]
             [clojure.string :as str]))

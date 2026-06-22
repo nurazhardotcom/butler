@@ -1,11 +1,12 @@
 (ns butler.transactions
   (:require [clojure.edn :as edn]
-            [clojure.java.io :as io]))
+            [clojure.java.io :as io]
+            [clojure.pprint :as pprint]))
 
 (defn- file-path [data-dir]
   (str data-dir "/history/transactions.edn"))
 
-(defn load
+(defn load-txns
   "Load all transactions, newest first."
   [data-dir]
   (let [f (file-path data-dir)]
@@ -17,14 +18,14 @@
   "Record a transaction with timestamp."
   [data-dir desc amount]
   (let [f (file-path data-dir)
-        txns (conj (load data-dir)
+        txns (conj (load-txns data-dir)
                    {:date (java.time.LocalDate/now)
                     :desc desc
                     :amount amount})
         db (vec (reverse txns))]
-    (spit f (with-out-str (clojure.pprint/pprint db)))))
+    (spit f (with-out-str (pprint/pprint db)))))
 
 (defn recent
   "Most recent N transactions."
   [data-dir & [n]]
-  (take (or n 20) (load data-dir)))
+  (take (or n 20) (load-txns data-dir)))

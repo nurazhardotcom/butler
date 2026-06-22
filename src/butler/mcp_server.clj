@@ -1,8 +1,7 @@
 (ns butler.mcp-server
   "MCP (Model Context Protocol) server for Butler.
    Lets LLMs ask 'can I afford this?' as a tool."
-  (:require [clojure.string :as str]
-            [clojure.edn :as edn]
+  (:require [clojure.edn :as edn]
             [butler.rules :as rules]
             [butler.accounts :as accounts]
             [butler.transactions :as txns]
@@ -15,8 +14,8 @@
 (defn- load-state []
   (let [config (try (edn/read-string (slurp config-file))
                     (catch Exception _ {:rules {:emergency-reserve-months 3}}))
-        txns-data (txns/load data-dir)
-        obligations (obls/load data-dir)
+        txns-data (txns/load-txns data-dir)
+        obligations (obls/load-obls data-dir)
         accts (accounts/compute (:accounts config) txns-data obligations)]
     {:config config :accounts accts}))
 
