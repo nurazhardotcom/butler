@@ -1,3 +1,14 @@
 #!/usr/bin/env bb
-(require '[butler.core :as butler])
-(apply butler/-main *command-line-args*)
+(require '[butler.core :as butler]
+         '[butler.web :as web])
+
+(let [args *command-line-args*]
+  (cond
+    ;; GUI mode
+    (some #{"gui" "--gui" "-g"} args)
+    (let [port (or (System/getenv "BUTLER_PORT") "3000")]
+      (web/start! (Integer/parseInt port)))
+
+    ;; Normal CLI mode
+    :else
+    (apply butler/-main args)))
