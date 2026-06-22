@@ -2,12 +2,14 @@
   "Auto-registering tool registry with protocol-based dispatch."
   (:require [clojure.string :as str]
             [clojure.java.shell :as sh]
-            [butler.memory :as memory]))
+            [butler.memory :as memory]
+            [butler.specs :as specs]))
 
 (defonce registry (atom {}))
 (defonce execution-history (atom []))
 
 (defn register! [tool-map]
+  (specs/validate! ::specs/tool tool-map)
   (swap! registry assoc (:name tool-map) tool-map))
 
 (defn find-tool [name]
@@ -23,7 +25,9 @@
         (swap! execution-history conj
                {:tool name :args args :result result
                 :time (str (java.time.Instant/now))})
-        result)
+        (if (map? result)
+          result
+          {:content (str result)}))
       (catch Exception e
         (let [err {:error (.getMessage e) :type (.getName (class e))}]
           (swap! execution-history conj

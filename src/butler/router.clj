@@ -2,7 +2,8 @@
   "Multi-provider LLM router with automatic failover and tool-calling support."
   (:require [clojure.string :as str]
             [cheshire.core :as json]
-            [babashka.http-client :as http]))
+            [babashka.http-client :as http]
+            [butler.specs :as specs]))
 
 (def providers
   "Registered provider configurations. Add more at runtime via butler.edn."
@@ -113,6 +114,8 @@
   ([messages tools {:keys [model provider timeout-ms]
                     :or {model :deepseek-v4-flash-naraya
                          timeout-ms 30000}}]
+   ;; Validate inputs at boundary
+   (specs/validate! ::specs/messages messages)
    (let [model-kw (if (keyword? model) model (keyword model))
          provider-kw (or provider (resolve-provider model-kw))
          _ (when-not provider-kw
@@ -157,6 +160,7 @@
 (defn register-provider!
   "Add or override a provider at runtime. Config from butler.edn."
   [name config]
+  (specs/validate! ::specs/provider config)
   (swap! providers assoc name config))
 
 (defn list-models

@@ -1,1 +1,13 @@
-{:paths ["src"]}
+{:paths ["src"]
+ :tasks {:requires ([babashka.fs :as fs])
+         nrepl {:doc "Start nREPL server for REPL-driven development"
+                :task (exec 'babashka.nrepl.server/start-server!
+                           {:port 1667 :bind "127.0.0.1"})}
+         dev {:doc "Start dev REPL with system initialized"
+              :depends [nrepl]
+              :task (do
+                     (require '[butler.core :as core])
+                     (core/init! (core/load-config "butler.edn"))
+                     (println "Butler initialized. Connect to nREPL on port 1667."))}
+         test {:doc "Run spec validation tests"
+               :task (exec 'butler.specs-test/run-tests)}}}
