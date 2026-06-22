@@ -1,0 +1,3 @@
+#!/usr/bin/env bb
+(require '[financial-butler.core :as butler])
+(apply butler/-main *command-line-args*)

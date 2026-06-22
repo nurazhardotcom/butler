@@ -1,0 +1,9 @@
+{:accounts
+ {:checking {:balance 50000}
+  :liabilities {:monthly-debt 2000}
+  :expenses {:upcoming [1500 800 300 2000]}}
+ :rules
+ {:emergency-reserve-months 3}
+ :providers
+ {:bank {:type :mock
+         :balance 50000}}}
